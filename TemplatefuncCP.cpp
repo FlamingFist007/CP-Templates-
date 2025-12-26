@@ -6,6 +6,12 @@
 using namespace std;
 #define int long long
 
+int inverse(int a , int mod) 
+{
+  //gives the modular inverse of a wrt. mod when mod is prime or gcd(a , mod) = 1
+  return (a <= 1 ? a : mod - (long long)(mod/a) * inverse(mod % a , mod) % mod ) ;
+}
+
 class DisjointSet
 {
   /*
