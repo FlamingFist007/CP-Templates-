@@ -6,6 +6,63 @@
 using namespace std;
 #define int long long
 
+template <typename T>
+ostream& operator << (ostream& out, vector <T> &v) {
+  for (int i = 0; i < v.size(); i++) {
+    cout << v[i] << " ";
+  }
+  return out;
+}
+
+struct Segt{
+  int size ; 
+  vector<int> a ;
+
+  void init(int n)
+  {
+    size = 1  ;
+    while(size < n)size *= 2 ; 
+    a.assign(2*size , INT_MAX) ; 
+  }
+
+  void build(int i , int v , int node , int l , int r)
+  {
+    if(l == r)
+    {
+      a[node] = v ; 
+      return ; 
+    }
+
+    int mid = (l + r)/2 ; 
+    if(i <= mid)build(i , v , 2*node + 1 , l , mid) ; 
+    else build(i , v , 2*node + 2 , mid + 1 , r) ; 
+   
+    a[node] = min(a[2*node + 1] , a[2*node + 2]) ; 
+  }
+
+  void upd(int i , int v)
+  {
+    build(i , v , 0 , 0 , size - 1) ; 
+  }
+
+  int fnd(int cl , int cr , int node , int l , int r)
+  {
+    if(cr < l || cl > r)return INT_MAX ; 
+    else if(cl >= l && cr <= r)return a[node] ; 
+
+    int mini = INT_MAX ; 
+    int mid = (cl + cr)/2  ; 
+
+    mini = min(fnd(cl , mid , 2*node + 1 , l , r) , fnd(mid + 1 , cr , 2*node + 2 , l , r)) ; 
+    return mini ;
+  }
+
+  int mini(int l , int r)
+  {
+    return fnd(0 , size-1 , 0 , l , r) ; 
+  }
+};
+
 class DisjointSet
 {
   /*
@@ -87,6 +144,18 @@ vector<vector<int>> seivefac(int n) // returns the 2D vector
       }
     }
     return fac ;
+}
+
+//gives the divisors of number of 1st n numbers in a 2D vector
+vector<vector<int>> divisors(int n)
+{
+  vector<vector<int>> ans(n + 1) ; 
+
+  for(int i = 1 ; i <= n ; i++)
+  {
+    for(int j = i ; j <= n ; j += i)ans[j].push_back(i) ; 
+  }
+  return ans ; 
 }
 
 vector<int> geti = {1 , 0 , -1 , 0}; // for traversing in grid 
